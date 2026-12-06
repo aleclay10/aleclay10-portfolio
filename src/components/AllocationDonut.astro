@@ -49,8 +49,12 @@ const segments = totals.map((t) => {
 const fmt = (n: number) => `${n.toFixed(1)}%`;
 ---
 
-<figure class="viz-root m-0" data-donut>
-	<div class="flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:gap-10">
+<!-- The ring and legend sit side by side only when THIS figure is wide enough,
+     not when the viewport is: beside the stat tile at lg the column is about
+     21rem, which left the legend under 6rem and ran "Robotics" into its value.
+     A container query follows the room the figure actually has. -->
+<figure class="viz-root @container m-0" data-donut>
+	<div class="flex flex-col items-center gap-8 @md:flex-row @md:items-center @md:gap-10">
 		<svg
 			viewBox="0 0 210 210"
 			width="210"

@@ -15,6 +15,7 @@ const asOf = baselineAsOf;
 // Right-column section list. Ids must match the sections below.
 const onThisPage = [
 	{ href: '#performance', label: 'Performance' },
+	{ href: '#allocation', label: 'Allocation' },
 	{ href: '#theses', label: 'The theses' },
 	{ href: '#positions', label: 'Positions' },
 	{ href: '#watchlist', label: 'Watchlist' },
@@ -69,32 +70,37 @@ const tickerLine = (hs: typeof holdings) => {
 			</p>
 		</div>
 
-		<!-- Performance and allocation in one band: the stat tile at left, the
-		     donut and legend at right, stacked on compact. The two live elements on
-		     the page sit together. Status colour always ships with an explicit sign
+		<!-- Performance and allocation as two full-width bands, one under the other.
+		     They shared a row until 2026-12, the stat tile at left and the donut at
+		     right. That column was too narrow for the donut's legend (labels ran into
+		     their values), and once the ring stacked over the legend the stat tile's
+		     column ended some 400px short of it. Full width, the ring and legend sit
+		     side by side with room. Status colour always ships with an explicit sign
 		     so it never depends on hue alone. -->
 		<section id="performance" class="reveal reveal-2 mt-12 border-t border-line pt-10">
 			<h2 id="perf-heading" class="font-serif t-title2 font-medium tracking-tight text-ink">
 				Book performance
 			</h2>
-			<div class="mt-6 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+			<!-- The first column is a fixed measure, not `auto`: the figure and its label
+			     are written by JS after load, and an auto track would resize under them. -->
+			<div class="mt-6 grid items-start gap-x-14 gap-y-4 sm:grid-cols-[minmax(0,23rem)_minmax(0,1fr)]">
+				<!-- Deliberately not "today": outside market hours the figure is the last
+				     session's close, and the label under the number says which. Empty
+				     state is faint on purpose: a full-weight dash at this size reads as a
+				     redaction bar rather than "no data yet". JS sets the value and colour
+				     once /prices.json resolves. -->
+				<p class="flex flex-col items-start gap-y-2">
+					<span
+						id="day-change"
+						class="font-sans text-5xl font-medium tabular-nums leading-none text-muted/30"
+						>–</span
+					>
+					<span id="day-change-label" class="font-mono t-footnote text-muted"
+						>awaiting live prices</span
+					>
+				</p>
 				<div>
-					<!-- Deliberately not "today": outside market hours the figure is the last
-					     session's close, and the label beside the number says which. Empty
-					     state is faint on purpose: a full-weight dash at this size reads as a
-					     redaction bar rather than "no data yet". JS sets the value and colour
-					     once /prices.json resolves. -->
-					<p class="flex items-baseline gap-x-3">
-						<span
-							id="day-change"
-							class="font-sans text-5xl font-medium tabular-nums leading-none text-muted/30"
-							>–</span
-						>
-						<span id="day-change-label" class="font-mono t-footnote text-muted"
-							>awaiting live prices</span
-						>
-					</p>
-					<p class="mt-3 max-w-xs font-mono t-caption leading-relaxed text-muted">
+					<p class="max-w-xs font-mono t-caption leading-relaxed text-muted">
 						Allocation-weighted move across every position below, measured against the
 						previous close. A percentage of the book, not a dollar figure.
 					</p>
@@ -102,18 +108,21 @@ const tickerLine = (hs: typeof holdings) => {
 						Allocation as of {asOf}
 					</p>
 				</div>
-				<div id="allocation">
-					<h3 class="font-serif t-title3 text-ink">Allocation by thesis vector</h3>
-					<div class="mt-5">
-						<AllocationDonut />
-					</div>
-					<p class="mt-5 max-w-2xl t-subhead text-body">
-						Eighteen positions grouped into six vectors. Grouped rather than sliced per-ticker
-						because eighteen slices is an unreadable chart; the exact per-asset percentages are
-						in the table below.
-					</p>
-				</div>
 			</div>
+		</section>
+
+		<section id="allocation" class="reveal reveal-2 mt-10 border-t border-line pt-10">
+			<h2 class="font-serif t-title2 font-medium tracking-tight text-ink">
+				Allocation by thesis vector
+			</h2>
+			<div class="mt-6">
+				<AllocationDonut />
+			</div>
+			<p class="mt-6 max-w-2xl t-subhead text-body">
+				Eighteen positions grouped into six vectors. Grouped rather than sliced per-ticker
+				because eighteen slices is an unreadable chart; the exact per-asset percentages are
+				in the table below.
+			</p>
 		</section>
 
 		<!-- The thesis behind each vector - the actual point of the page -->
